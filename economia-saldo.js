@@ -72,7 +72,7 @@ async function addBalance(guildId, userId, amount) {
   const data = await readData();
   const guildKey = String(guildId);
   const userKey = String(userId);
-  if (!data[guildKey] || typeof data[guildKey) !== "object" || Array.isArray(data[guildKey])) data[guildKey] = {};
+  if (!data[guildKey] || typeof data[guildKey] !== "object" || Array.isArray(data[guildKey])) data[guildKey] = {};
   const guild = data[guildKey];
   const current = getBalance(data, guildKey, userKey);
   guild[userKey] = { balance: current + value };
