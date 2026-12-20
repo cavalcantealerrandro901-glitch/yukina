@@ -65,4 +65,25 @@ function makeCommand(name, description) {
     }
   };
 }
-module.exports = { makeCommand };
+
+async function addBalance(guildId, userId, amount) {
+  const value = Math.floor(Number(amount));
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error("Valor de KZ inválido.");
+  const data = await readData();
+  const guildKey = String(guildId);
+  const userKey = String(userId);
+  if (!data[guildKey] || typeof data[guildKey) !== "object" || Array.isArray(data[guildKey])) data[guildKey] = {};
+  const guild = data[guildKey];
+  const current = getBalance(data, guildKey, userKey);
+  guild[userKey] = { balance: current + value };
+  writes = writes.then(async () => {
+    await fs.mkdir(path.dirname(FILE), { recursive: true });
+    const temp = FILE + ".tmp";
+    await fs.writeFile(temp, JSON.stringify(data, null, 2), "utf8");
+    await fs.rename(temp, FILE);
+  });
+  await writes;
+  return current + value;
+}
+
+module.exports = { makeCommand, addBalance };
