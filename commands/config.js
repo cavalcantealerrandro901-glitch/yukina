@@ -58,7 +58,10 @@ module.exports = {
 
     const patch = {};
     if (channel) patch.channelId = channel.id;
-    if (role) patch.roleId = role.id;
+    if (role) {
+      patch.roleId = role.id;
+      if (mentionRole === null) patch.mentionRole = true;
+    }
     if (mentionRole !== null) patch.mentionRole = mentionRole;
     if (message !== null) patch.message = message.trim();
     const updated = await updateGuildConfig(interaction.guild.id, patch);
