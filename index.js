@@ -392,6 +392,7 @@ function loadYukinaSystems() {
   console.log("[Yukina] Conexão estabelecida; iniciando os sistemas em seguida...");
   require("./command-engine")(client);
   require("./loritta-rep-rewards")(client);
+  require("./disboard-bump-rewards")(client);
   require("./rank-system")(client);
   require("./xp-level-system")(client);
   require("./interaction")(client);
