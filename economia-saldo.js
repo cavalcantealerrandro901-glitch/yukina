@@ -86,4 +86,31 @@ async function addBalance(guildId, userId, amount) {
   return current + value;
 }
 
-module.exports = { makeCommand, addBalance };
+
+async function addBalanceOnce(guildId, userId, amount, receiptId) {
+  const value = Math.floor(Number(amount));
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error("Valor de KZ inválido.");
+  const receipt = String(receiptId || "");
+  if (!receipt) throw new Error("Comprovante de reputação ausente.");
+  const data = await readData();
+  const receipts = Array.isArray(data._lorittaRepReceipts) ? data._lorittaRepReceipts : [];
+  if (receipts.includes(receipt)) return { credited: false, balance: getBalance(data, guildId, userId) };
+  const guildKey = String(guildId);
+  const userKey = String(userId);
+  if (!data[guildKey] || typeof data[guildKey] !== "object" || Array.isArray(data[guildKey])) data[guildKey] = {};
+  const guild = data[guildKey];
+  const current = getBalance(data, guildKey, userKey);
+  const balance = current + value;
+  guild[userKey] = { balance };
+  data._lorittaRepReceipts = [...receipts, receipt].slice(-10000);
+  writes = writes.then(async () => {
+    await fs.mkdir(path.dirname(FILE), { recursive: true });
+    const temp = FILE + ".tmp";
+    await fs.writeFile(temp, JSON.stringify(data, null, 2), "utf8");
+    await fs.rename(temp, FILE);
+  });
+  await writes;
+  return { credited: true, balance };
+}
+
+module.exports = { makeCommand, addBalance, addBalanceOnce };
