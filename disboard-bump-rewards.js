@@ -3,6 +3,7 @@
 const DISBOARD_ID = "1561942348785647716";
 const REWARD = 50000;
 const BUMP_COOLDOWN_MS = 2 * 60 * 60 * 1000;
+const BUMP_COMMAND = "/bump";
 const { addBalanceOnce } = require("./economia-saldo");
 const { getGuildConfig, updateGuildConfig, getAllConfigs } = require("./bump-config-store");
 
@@ -21,11 +22,12 @@ async function sendReminder(client, guildId, expectedTime) {
   }
 
   const roleMention = config.mentionRole && config.roleId ? "<@&" + config.roleId + ">" : "";
-  let content = String(config.message || "🔔 O bump deste servidor já está disponível novamente! Use /bump no canal {canal}.");
+  let content = String(config.message || "🔔 O bump deste servidor já está disponível novamente! Use {comando} no canal {canal}.");
   content = content
     .replace(/\{servidor\}/gi, guild.name)
     .replace(/\{canal\}/gi, "<#" + config.channelId + ">")
-    .replace(/\{cargo\}/gi, roleMention);
+    .replace(/\{cargo\}/gi, roleMention)
+    .replace(/\{comando\}/gi, BUMP_COMMAND);
 
   if (roleMention && !content.includes(roleMention)) content = roleMention + " " + content;
 
@@ -78,8 +80,6 @@ module.exports = function startDisboardBumpRewards(client) {
     const config = await getGuildConfig(message.guild.id);
     if (!config?.channelId || message.channel.id !== config.channelId) return;
 
-    // A resposta pública precisa carregar os metadados da interação para identificar
-    // quem executou /bump. O lembrete é agendado mesmo se esses metadados não vierem.
     const nextReminderAt = Date.now() + BUMP_COOLDOWN_MS;
     await updateGuildConfig(message.guild.id, {
       lastBumpAt: Date.now(),
